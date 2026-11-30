@@ -146,9 +146,9 @@ export const settingsAPI = {
   setSeguimiento: (activo: boolean) => api.put<{ activo: boolean; horas: number }>("/settings/seguimiento", { activo }),
 
   // ...and per client, from the chat
-  getClientFollowup: (clientId: number) => api.get<{ followup_off: boolean }>(`/clients/${clientId}/followup`),
-  setClientFollowup: (clientId: number, followup_off: boolean) =>
-    api.put<{ followup_off: boolean }>(`/clients/${clientId}/followup`, { followup_off }),
+  getClientFollowup: (clientId: number) => api.get<{ followup_on: boolean }>(`/clients/${clientId}/followup`),
+  setClientFollowup: (clientId: number, followup_on: boolean) =>
+    api.put<{ followup_on: boolean }>(`/clients/${clientId}/followup`, { followup_on }),
 };
 
 export default api;

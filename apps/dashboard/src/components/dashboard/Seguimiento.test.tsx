@@ -35,14 +35,14 @@ describe("SeguimientoGeneral", () => {
 });
 
 describe("SeguimientoCliente", () => {
-  it("lee el del cliente y lo cambia", async () => {
-    settingsAPI.getClientFollowup.mockResolvedValue({ data: { followup_off: false } });
-    settingsAPI.setClientFollowup.mockResolvedValue({ data: { followup_off: true } });
+  it("viene apagado y se enciende para ese cliente", async () => {
+    settingsAPI.getClientFollowup.mockResolvedValue({ data: { followup_on: false } });
+    settingsAPI.setClientFollowup.mockResolvedValue({ data: { followup_on: true } });
     render(<SeguimientoCliente clientId={7} />);
-    const btn = await screen.findByRole("button", { name: /seguimiento: sí/i });
+    const btn = await screen.findByRole("button", { name: /seguimiento: no/i });
     fireEvent.click(btn);
     await waitFor(() => expect(settingsAPI.setClientFollowup).toHaveBeenCalledWith(7, true));
-    expect(await screen.findByRole("button", { name: /seguimiento: no/i })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /seguimiento: sí/i })).toBeTruthy();
   });
 
   it("sin cliente registrado no muestra nada", () => {

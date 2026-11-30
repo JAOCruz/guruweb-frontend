@@ -3,7 +3,7 @@ import { BellRing, BellOff } from "lucide-react";
 import { settingsAPI } from "../../services/api";
 
 // Seguimiento automático de cotizaciones (src/agent/followup.js en el backend): el bot le escribe una vez al
-// cliente que no contestó una cotización, a las 22 h de su último mensaje y solo en chats que atiende el bot.
+// cliente que no contestó una cotización, a las 22 h de su último mensaje. Viene apagado: se enciende por cliente.
 
 // General switch, on the bot page. Everyone sees it; only the admin changes it.
 export function SeguimientoGeneral({ isAdmin }: { isAdmin: boolean }) {
@@ -53,8 +53,8 @@ export function SeguimientoGeneral({ isAdmin }: { isAdmin: boolean }) {
         </button>
         <p className="font-base text-sm text-foreground/80">
           {activo ? "Encendido" : activo === false ? "Apagado" : "…"}: si el cliente no contesta una cotización o factura, el bot
-          le escribe una vez a las 22 h de su último mensaje (antes de que se cierre el plazo de WhatsApp). Solo en chats que
-          atiende el bot; se puede apagar por cliente en Mensajes.
+          le escribe una vez a las 22 h de su último mensaje (antes de que se cierre el plazo de WhatsApp). Solo a los clientes
+          a los que se lo encienden en Mensajes (botón «Seguimiento» del chat); viene apagado.
         </p>
       </div>
       {error && <p className="mt-2 text-sm font-semibold text-red-600">{error}</p>}
@@ -62,31 +62,31 @@ export function SeguimientoGeneral({ isAdmin }: { isAdmin: boolean }) {
   );
 }
 
-// Per-client pill, in the chat strip of Mensajes. Anyone on the team can change it.
+// Per-client pill, in the chat strip of Mensajes. Off by default; anyone on the team turns it on for a client.
 export function SeguimientoCliente({ clientId }: { clientId: number | null | undefined }) {
-  const [off, setOff] = useState<boolean | null>(null);
+  const [on, setOn] = useState<boolean | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    setOff(null);
+    setOn(null);
     if (!clientId) return;
     let alive = true;
     settingsAPI
       .getClientFollowup(clientId)
-      .then(({ data }) => alive && setOff(data.followup_off))
-      .catch(() => alive && setOff(null));
+      .then(({ data }) => alive && setOn(data.followup_on))
+      .catch(() => alive && setOn(null));
     return () => {
       alive = false;
     };
   }, [clientId]);
 
-  if (!clientId || off === null) return null;
+  if (!clientId || on === null) return null;
 
   const toggle = async () => {
     setSaving(true);
     try {
-      const { data } = await settingsAPI.setClientFollowup(clientId, !off);
-      setOff(data.followup_off);
+      const { data } = await settingsAPI.setClientFollowup(clientId, !on);
+      setOn(data.followup_on);
     } catch {
       /* stays as it was */
     } finally {
@@ -99,13 +99,15 @@ export function SeguimientoCliente({ clientId }: { clientId: number | null | und
       type="button"
       onClick={toggle}
       disabled={saving}
-      title={off ? "El bot no le da seguimiento a las cotizaciones de este cliente" : "El bot le da seguimiento a las cotizaciones sin respuesta"}
+      title={on
+        ? "Si no contesta una cotización o factura, se le escribe una vez para darle seguimiento. Clic para apagarlo."
+        : "Sin seguimiento automático. Clic para encenderlo para este cliente."}
       className={`inline-flex items-center gap-1 rounded-full border-2 border-border px-2.5 py-0.5 text-xs font-bold ${
-        off ? "bg-background text-foreground/60" : "bg-main/15 text-foreground"
+        on ? "bg-main/15 text-foreground" : "bg-background text-foreground/60"
       }`}
     >
-      {off ? <BellOff size={13} /> : <BellRing size={13} />}
-      Seguimiento: {off ? "no" : "sí"}
+      {on ? <BellRing size={13} /> : <BellOff size={13} />}
+      Seguimiento: {on ? "sí" : "no"}
     </button>
   );
 }
