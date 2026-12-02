@@ -9,6 +9,7 @@ vi.mock("../../context/UserColorsContext", () => ({
 }));
 
 import AdminDataTable from "./AdminDataTable";
+import { formatCurrency } from "../../utils";
 
 afterEach(cleanup);
 
@@ -35,5 +36,20 @@ describe("AdminDataTable focus from the dashboard cards", () => {
 
     rerender(table({ worker: "all", at: 2 }));
     expect(screen.getAllByText("Poder especial").length).toBeGreaterThan(0);
+  });
+});
+
+// Leandro (2026-12-02): en el celular no se veía la parte del digitador (55%) ni la nota completa.
+describe("AdminDataTable en el celular", () => {
+  it("each card shows the digitador's share and the whole note", () => {
+    const withNote = data.map((r) => (r.DETALLE === "NOTA" ? { ...r, ANA: "Reto #1 olimpiadas, explicativo" } : r));
+    render(<AdminDataTable data={withNote as any} onSort={() => {}} employeePercentage={55} workers={["ANA", "LUIS"]} />);
+    const cards = document.querySelector('[data-testid="servicios-movil-ANA"]') as HTMLElement;
+    expect(cards).toBeTruthy();
+    expect(cards.textContent).toContain("DIGITADOR (55%)");
+    expect(cards.textContent).toContain(formatCurrency(550));
+    const note = Array.from(cards.querySelectorAll("*")).find((el) => el.textContent === "Reto #1 olimpiadas, explicativo") as HTMLElement;
+    expect(note).toBeTruthy();
+    expect(note.className).not.toContain("truncate");
   });
 });

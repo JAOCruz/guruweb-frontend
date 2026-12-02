@@ -524,7 +524,7 @@ const AdminDataTable: React.FC<AdminDataTableProps> = ({
           </div>
 
           {/* VISTA MÓVIL (Tarjetas) */}
-          <div className="divide-y divide-border md:hidden">
+          <div className="divide-y divide-border md:hidden" data-testid={`servicios-movil-${user}`}>
             {(groupedData[user] ?? []).length > 0 ? (
               getPaginatedData(user).map((item, idx) => (
                 <div key={`${user}-m-${idx}`} className="bg-background p-5">
@@ -541,16 +541,22 @@ const AdminDataTable: React.FC<AdminDataTableProps> = ({
                       {formatCurrency(item.earnings)}
                     </span>
                   </div>
+                  <p className="mb-2 font-mono text-sm font-bold uppercase tracking-widest text-foreground/60">
+                    DIGITADOR ({employeePercentage}%) ={" "}
+                    <span className="text-main">
+                      {formatCurrency(item.earnings * (employeePercentage / 100))}
+                    </span>
+                  </p>
+                  {item.comment && (
+                    <p className="mb-2 whitespace-pre-wrap break-words rounded-base border border-border bg-secondary-background px-3 py-1.5 text-sm text-foreground/90">
+                      {item.comment}
+                    </p>
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 font-mono text-sm text-foreground/60">
                       <span className="whitespace-nowrap">
                         {item.time || "--:--"}
                       </span>
-                      {item.comment && (
-                        <span className="truncate rounded-base border border-border bg-secondary-background px-3 py-1.5 text-foreground/90">
-                          {item.comment}
-                        </span>
-                      )}
                     </div>
                     <NeoButton
                       type="button"

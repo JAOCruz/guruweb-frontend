@@ -15,9 +15,10 @@ interface Service {
 interface EmployeeDataTableProps {
   services: Service[];
   highlightId?: number | null; // the service a notification points to
+  employeePercentage?: number; // the digitadores' share set by the admin (Configuración)
 }
 
-const EmployeeDataTable: React.FC<EmployeeDataTableProps> = ({ services, highlightId = null }) => {
+const EmployeeDataTable: React.FC<EmployeeDataTableProps> = ({ services, highlightId = null, employeePercentage = 50 }) => {
   const { user } = useAuth();
   const box = useRef<HTMLDivElement>(null);
   const isMarked = (id: number) => highlightId !== null && id === highlightId;
@@ -35,7 +36,7 @@ const EmployeeDataTable: React.FC<EmployeeDataTableProps> = ({ services, highlig
     (acc, service) => acc + Number(service.earnings),
     0,
   );
-  const userShare = total * 0.5;
+  const userShare = total * (employeePercentage / 100);
 
   return (
     <div ref={box} className="animate-in fade-in space-y-8 duration-500">
@@ -51,7 +52,7 @@ const EmployeeDataTable: React.FC<EmployeeDataTableProps> = ({ services, highlig
         </NeoCard>
         <NeoCard variant="neutral">
           <p className="text-xs font-black uppercase tracking-[0.2em] text-foreground/70">
-            Tu Participación (50%)
+            Tu Participación ({employeePercentage}%)
           </p>
           <h3 className="font-heading text-3xl font-black text-foreground md:text-4xl">
             {formatCurrency(userShare)}

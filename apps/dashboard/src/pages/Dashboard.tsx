@@ -424,7 +424,7 @@ const Dashboard: React.FC = () => {
                 />
               ) : (
                 <div className="space-y-8">
-                  <EmployeeDataTable services={getEmployeeServices()} highlightId={highlightService} />
+                  <EmployeeDataTable services={getEmployeeServices()} highlightId={highlightService} employeePercentage={employeePercentage} />
                   <AIGuru />
                 </div>
               )}
@@ -445,7 +445,7 @@ const Dashboard: React.FC = () => {
                   inactiveWorkers={payroll.inactive}
                 />
               ) : (
-                <EmployeeDataTable services={getEmployeeServices()} highlightId={highlightService} />
+                <EmployeeDataTable services={getEmployeeServices()} highlightId={highlightService} employeePercentage={employeePercentage} />
               )}
               {!isAdmin && <AIGuru />}
             </div>
